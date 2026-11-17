@@ -158,7 +158,8 @@ Actions:
 
 ### Hugo `jsonify` Lowercases YAML Keys
 
-When passing front matter options to JavaScript via Hugo's `jsonify` template function, **all YAML keys are lowercased** in the resulting JSON. This silently breaks camelCase JavaScript property access.
+When passing front matter options to JavaScript via Hugo's `jsonify` template function, **all YAML keys are lowercased** in the resulting
+JSON. This silently breaks camelCase JavaScript property access.
 
 **Example — what you write in front matter:**
 
@@ -184,12 +185,12 @@ ags_markmap_opts:
 **What JavaScript expects:**
 
 ```js
-options.includeListItems   // undefined — key is `includelistitems`
-options.initialExpandLevel // undefined — key is `initialexpandlevel`
+options.includeListItems; // undefined — key is `includelistitems`
+options.initialExpandLevel; // undefined — key is `initialexpandlevel`
 ```
 
-**The fix** (implemented in `configuration.ts`):
-A `normalizeKeys()` mapper converts lowercase Hugo keys back to camelCase before merging with defaults:
+**The fix** (implemented in `configuration.ts`): A `normalizeKeys()` mapper converts lowercase Hugo keys back to camelCase before merging
+with defaults:
 
 ```ts
 private normalizeKeys(opts: Record<string, any>): Record<string, any> {
@@ -203,11 +204,14 @@ private normalizeKeys(opts: Record<string, any>): Record<string, any> {
 }
 ```
 
-**When adding new camelCase options**, always register them in the `keyMap` inside `normalizeKeys()`. Otherwise the option will silently default to its fallback value.
+**When adding new camelCase options**, always register them in the `keyMap` inside `normalizeKeys()`. Otherwise the option will silently
+default to its fallback value.
 
 ### Content Container Detection
 
-On `layout: landing` pages, the usual content wrappers (`main`, `article`, `.hb-docs-doc-content`) are absent. The `getContentContainer()` method includes an LCA (Lowest Common Ancestor) fallback that walks up from the first heading to find a scoped ancestor. If this returns `document.body`, list items from nav/sidebar may leak into the content. Test each layout type when changing container detection logic.
+On `layout: landing` pages, the usual content wrappers (`main`, `article`, `.hb-docs-doc-content`) are absent. The `getContentContainer()`
+method includes an LCA (Lowest Common Ancestor) fallback that walks up from the first heading to find a scoped ancestor. If this returns
+`document.body`, list items from nav/sidebar may leak into the content. Test each layout type when changing container detection logic.
 
 ## Next Steps
 

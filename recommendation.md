@@ -4,13 +4,14 @@
 
 **Issue:** The `ags-markmap` shortcode doesn't render on first page visit. It only renders after a hard refresh (Ctrl+click refresh).
 
-**Root Cause:** The module's `DependencyLoader` polls for CDN scripts (d3.js, markmap-view) loaded from `unpkg.com` with a timeout of ~10 seconds (20 attempts × 500ms). On first visit, the browser has no cached connection to `unpkg.com` — it must perform DNS lookup, TCP handshake, SSL negotiation, then download ~500KB+ of scripts. The poller can time out before scripts arrive.
+**Root Cause:** The module's `DependencyLoader` polls for CDN scripts (d3.js, markmap-view) loaded from `unpkg.com` with a timeout of ~10
+seconds (20 attempts × 500ms). On first visit, the browser has no cached connection to `unpkg.com` — it must perform DNS lookup, TCP
+handshake, SSL negotiation, then download ~500KB+ of scripts. The poller can time out before scripts arrive.
 
 **Fix Applied:** Added preconnect/dns-prefetch hints to `<head>`:
 
 ```html
-<link rel="preconnect" href="https://unpkg.com" crossorigin>
-<link rel="dns-prefetch" href="https://unpkg.com">
+<link rel="preconnect" href="https://unpkg.com" crossorigin /> <link rel="dns-prefetch" href="https://unpkg.com" />
 ```
 
 This establishes the CDN connection early, before the browser encounters the script tags.
@@ -32,11 +33,14 @@ Uncaught NotSupportedError: Failed to read the 'value' property from 'SVGLength'
 Could not resolve relative length.
 ```
 
-**Root Cause:** An SVG with relative units (`width="1.5em"`, `height="1.5em"`) lives inside a search modal container that has `display: none`. When JavaScript tries to read `svgElement.width.baseVal.value`, the browser cannot resolve `em` to pixels because the element has no layout.
+**Root Cause:** An SVG with relative units (`width="1.5em"`, `height="1.5em"`) lives inside a search modal container that has
+`display: none`. When JavaScript tries to read `svgElement.width.baseVal.value`, the browser cannot resolve `em` to pixels because the
+element has no layout.
 
 **Affected Element:**
 
-- `<svg width="1.5em" height="1.5em">` inside `<button class="search-reset-button disabled">` inside `<div class="search-modal-container" style="display: none">`
+- `<svg width="1.5em" height="1.5em">` inside `<button class="search-reset-button disabled">` inside
+  `<div class="search-modal-container" style="display: none">`
 - Likely in the HBstack search module's JavaScript.
 
 **Suggested Fixes (in priority order):**
@@ -52,9 +56,9 @@ const width = svgElement.width.baseVal.value;
 // After (safe):
 let width;
 if (svgElement.getBoundingClientRect().width > 0) {
-    width = svgElement.width.baseVal.value;
+  width = svgElement.width.baseVal.value;
 } else {
-    width = parseFloat(svgElement.getAttribute('width'));
+  width = parseFloat(svgElement.getAttribute('width'));
 }
 ```
 
@@ -68,11 +72,13 @@ If the parent container needs script-accessible dimensions while hidden:
 
 ```css
 .search-modal-container.hidden {
-    /* display: none;  — causes the error */
-    visibility: hidden;
-    position: absolute;
-    left: -9999px;
+  /* display: none;  — causes the error */
+  visibility: hidden;
+  position: absolute;
+  left: -9999px;
 }
 ```
 
-> **Note:** When module is being built, it should read the `yaml` file from the module's `data/` directory, not the testing site's `data/` directory. The directory should be mapped/mounted in testing repo, like other assets. The shortcode should reference the module's data path (e.g. `{{< ags-markmap "course.my-course" >}}` for `data/course/my-course.yaml` within the module).
+> **Note:** When module is being built, it should read the `yaml` file from the module's `data/` directory, not the testing site's `data/`
+> directory. The directory should be mapped/mounted in testing repo, like other assets. The shortcode should reference the module's data
+> path (e.g. `{{< ags-markmap "course.my-course" >}}` for `data/course/my-course.yaml` within the module).

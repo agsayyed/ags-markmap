@@ -35,12 +35,15 @@ Add a new section for the version above the previous release:
 ## [0.x.x] - YYYY-MM-DD
 
 ### Added
+
 - New features
 
 ### Fixed
+
 - Bug fixes
 
 ### Changed
+
 - Changes to existing functionality
 ```
 
@@ -49,6 +52,7 @@ Add a new section for the version above the previous release:
 ### Step 2: Run Release Script
 
 The module includes an automated release script (`release.sh`) that handles:
+
 - Updating package.json version
 - Committing changes
 - Creating git tag
@@ -56,12 +60,14 @@ The module includes an automated release script (`release.sh`) that handles:
 - Creating GitHub release
 
 **Usage:**
+
 ```bash
 cd /path/to/ags-markmap
 ./release.sh v0.x.x "Brief Description"
 ```
 
 **Example:**
+
 ```bash
 ./release.sh v0.3.2 "Fix dark mode theme support"
 ```
@@ -114,10 +120,11 @@ After release, consuming projects can update by:
 module:
   imports:
     - path: github.com/agsayyed/ags-markmap
-      version: v0.x.x  # Update to new version
+      version: v0.x.x # Update to new version
 ```
 
 Then run:
+
 ```bash
 hugo mod get -u github.com/agsayyed/ags-markmap
 hugo mod tidy
@@ -126,11 +133,13 @@ hugo mod tidy
 ## Troubleshooting
 
 ### Script Permission Denied
+
 ```bash
 chmod +x release.sh
 ```
 
 ### Tag Already Exists
+
 ```bash
 # Delete local tag
 git tag -d v0.x.x
@@ -140,7 +149,9 @@ git push origin :refs/tags/v0.x.x
 ```
 
 ### Failed to Push
+
 Check:
+
 - GitHub authentication (SSH key or token)
 - Branch protection rules
 - Network connectivity

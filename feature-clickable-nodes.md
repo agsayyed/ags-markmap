@@ -6,7 +6,8 @@ When a YAML data node includes a `url:` field, clicking that node in the rendere
 
 ## Current Behavior
 
-The `url:` field is accepted in the YAML data file and passed through to `window.__agsMarkmapData`, but clicking a node does nothing. The node renders as static text in the SVG.
+The `url:` field is accepted in the YAML data file and passed through to `window.__agsMarkmapData`, but clicking a node does nothing. The
+node renders as static text in the SVG.
 
 ## Desired Behavior
 
@@ -40,12 +41,13 @@ The module already handles this correctly:
 4. `buildTreeFromYaml()` in `dataTreeBuilder.ts` preserves the `url` field
 5. `SVGRenderer.render()` calls `markmapAPI.create(svg, options, tree)`
 
-The `url` data is already in the `MarkmapNode` tree object passed to `markmapAPI.create()`. The missing piece is an event handler that reads `url` from the clicked node and navigates.
+The `url` data is already in the `MarkmapNode` tree object passed to `markmapAPI.create()`. The missing piece is an event handler that reads
+`url` from the clicked node and navigates.
 
 ### Suggested Implementation
 
-**Option A — markmap-view onClick option (Recommended)**
-The markmap-view library supports an `onClick` handler in its options. This is the cleanest approach:
+**Option A — markmap-view onClick option (Recommended)** The markmap-view library supports an `onClick` handler in its options. This is the
+cleanest approach:
 
 ```typescript
 // In SVGRenderer.render(), pass onClick in options:
@@ -63,8 +65,8 @@ this.markmapInstance = markmapAPI.create(svg, renderOptions, tree);
 
 Markmap-view's node data structure has a `data` property on each node that corresponds to the `MarkmapNode` fields, including `url`.
 
-**Option B — Post-render DOM traversal**
-After `markmapAPI.create()`, traverse the SVG `<g>` elements, match text content to the URL lookup, and attach click handlers. More fragile and slower.
+**Option B — Post-render DOM traversal** After `markmapAPI.create()`, traverse the SVG `<g>` elements, match text content to the URL lookup,
+and attach click handlers. More fragile and slower.
 
 ### Styling for Clickable Nodes
 

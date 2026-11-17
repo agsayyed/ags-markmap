@@ -5,6 +5,7 @@
 **No release shall be made without explicit permission from the project owner.**
 
 Before any release:
+
 - All changes must be tested and verified working on a live dev server
 - The project owner must confirm the feature works as expected
 - The `release.sh` script must not be run without explicit instruction
@@ -14,6 +15,7 @@ Before any release:
 **No final commit shall be made unless clear testing has passed.**
 
 Before any commit:
+
 - Changes must be tested on the running dev server
 - The project owner must verify the feature/fix behaves correctly
 - No "test later" commits — test first, commit after
@@ -28,4 +30,5 @@ Before any commit:
 
 ## Reasoning
 
-Releasing untested code wastes time on broken releases, creates unnecessary version bumps, and erodes trust. Test first, release only when asked.
+Releasing untested code wastes time on broken releases, creates unnecessary version bumps, and erodes trust. Test first, release only when
+asked.
