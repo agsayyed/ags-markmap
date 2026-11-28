@@ -1,5 +1,6 @@
 import { HeadingElement, ContentElement } from '../types/markmap.types';
 import log from '../utils/logger';
+import { linkHeadings, LinkableItem } from './tocLinker';
 
 export class ContentParser {
   public extractHeadings(): HeadingElement[] {
@@ -32,7 +33,7 @@ export class ContentParser {
           const text = this.cleanHeadingText(el.textContent || '');
           if (text.length > 0) {
             currentHeadingLevel = parseInt(tag.charAt(1));
-            elements.push({ type: 'heading', level: currentHeadingLevel, text, element: el });
+            elements.push({ type: 'heading', level: currentHeadingLevel, text, id: el.id || undefined, element: el });
           }
         }
       } else if (tag === 'ul' || tag === 'ol') {
@@ -60,6 +61,33 @@ export class ContentParser {
 
     log.debug(`Extracted ${elements.length} content elements (headings + list items)`);
     return elements;
+  }
+
+  /**
+   * Collect the hrefs of the theme's "On this Page" TOC.
+   *
+   * HB docs and blog layouts render it as `nav#TableOfContents` (inside
+   * `.hb-docs-doc-toc` / `.hb-blog-post-toc`) with nested `ul > li > a[href="#id"]`.
+   * Returns null when the page has no TOC (e.g. landing layouts).
+   */
+  public extractTocHrefs(): string[] | null {
+    const toc = document.getElementById('TableOfContents');
+    if (!toc) return null;
+    const hrefs = Array.from(toc.querySelectorAll('a[href]'))
+      .map((a) => a.getAttribute('href') || '')
+      .filter((href) => href.length > 0);
+    return hrefs.length > 0 ? hrefs : null;
+  }
+
+  /** Attach hrefs to headings from the TOC, falling back to heading ids when there is no TOC. */
+  public linkFromToc<T extends LinkableItem>(items: T[]): T[] {
+    const hrefs = this.extractTocHrefs();
+    if (hrefs) {
+      log.debug(`linkFromToc: TOC found with ${hrefs.length} links; using it for links and heading depth`);
+    } else {
+      log.debug('linkFromToc: no TOC on this page; linking headings by their id');
+    }
+    return linkHeadings(items, hrefs);
   }
 
   private getContentContainer(): Element | null {
@@ -116,7 +144,7 @@ export class ContentParser {
   private createHeadingElement(element: HTMLElement): HeadingElement {
     const text = this.cleanHeadingText(element.textContent || element.innerText || '');
     const level = parseInt(element.tagName.charAt(1));
-    return { level, text, element };
+    return { level, text, id: element.id || undefined, element };
   }
 
   private cleanHeadingText(text: string): string {

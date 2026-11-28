@@ -37,6 +37,20 @@ $ags-markmap-border-color-dark: #495057 !default;
     color: #0066cc;
   }
 
+  // Keyboard focus on clickable nodes (WCAG 2.4.7 / 2.4.11). The ring is drawn
+  // on the HTML inside the foreignObject, inset so the foreignObject's clip
+  // box cannot hide it. #0066cc on white is 5.6:1 (>= 3:1 non-text contrast).
+  g[data-url]:focus {
+    outline: none;
+  }
+
+  g[data-url]:focus-visible .markmap-foreign > div {
+    outline: 2px solid #0066cc;
+    outline-offset: -2px;
+    border-radius: 2px;
+    text-decoration: underline;
+  }
+
   // The SVG container - theme-aware borders and background
   #ags-markmap-svg {
     width: 100%;
@@ -109,6 +123,11 @@ html[data-bs-theme="auto"] {
         background: #856404 !important;
         color: #fff3cd !important;
       }
+    }
+
+    // Focus ring on dark canvas: #6ea8fe on #212529 is 7.3:1.
+    g[data-url]:focus-visible .markmap-foreign > div {
+      outline-color: #6ea8fe;
     }
 
     .ags-markmap-loading {

@@ -9,7 +9,8 @@ export class NodeFactory {
       payload: {
         level: heading.level,
         index: index,
-        nodeType: 'heading'
+        nodeType: 'heading',
+        href: heading.href
       }
     };
   }
@@ -24,7 +25,8 @@ export class NodeFactory {
       payload: {
         level: element.level,
         index: index,
-        nodeType: 'heading'
+        nodeType: 'heading',
+        href: element.href
       }
     };
   }

@@ -7,6 +7,37 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-11-28
+
+Minor bump: this adds an opt-in capability (a new front-matter flag) without
+changing any existing page. Pages that do not set the flag render exactly as
+in 0.4.4. Per semver for 0.x, new backwards-compatible features go in a minor.
+
+### Added
+
+- **`ags_markmap_link_from_toc: true`** (front matter, opt-in): auto-detected
+  heading nodes become clickable and navigate to their section.
+  - Links come from the theme's "On this Page" TOC (`nav#TableOfContents`,
+    rendered by HBStack docs and blog layouts as nested `ul > li > a[href="#id"]`).
+  - **Heading depth comes from the rendered TOC, not from Hugo config.** Hugo
+    has already filtered the TOC to `markup.tableOfContents.startLevel..endLevel`,
+    so keeping only the headings the TOC links to respects those levels by
+    construction. No config plumbing, and the map cannot disagree with the TOC.
+  - **Fallback when there is no TOC** (e.g. `layout: landing`): headings link to
+    `#<id>`; a heading without an `id` stays non-clickable; the map still renders.
+    A TOC that matches none of the page's headings is treated the same way.
+  - **Shortcode data wins**: shortcode pages keep their data-file `url:` links.
+  - Also available as `ags_markmap_opts.linkFromToc`.
+- **Keyboard access for clickable nodes** (all clickable nodes, shortcode
+  included): `role="link"`, `tabindex="0"`, `aria-label` from the node text,
+  Enter activates, and a visible `:focus-visible` ring (WCAG 2.1.1, 2.4.7).
+
+### Fixed
+
+- Clickable nodes with the same text no longer all navigate to the last one's
+  URL: the href is now read from each node's own bound data, with the old
+  text lookup kept as a fallback.
+
 ## [0.4.4] - 2026-05-22
 
 ### Fixed
@@ -247,7 +278,8 @@ and consumer-side reproducer.
 - Configurable height, autoFit, duration
 - Compatible with Hugo >= 0.110.0
 
-[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/agsayyed/ags-markmap/compare/v0.4.4...v0.5.0
 [0.3.1]: https://github.com/agsayyed/ags-markmap/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/agsayyed/ags-markmap/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/agsayyed/ags-markmap/compare/v0.1.2...v0.2.0

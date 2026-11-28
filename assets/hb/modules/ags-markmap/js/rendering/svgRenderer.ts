@@ -119,23 +119,54 @@ export class SVGRenderer {
 
     if (urlMap.size === 0) return;
 
-    // Strategy 1: attach to currently visible foreignObject elements
+    // Resolve a node's URL. Prefer the d3-bound node data: markmap-view 0.15.8
+    // binds each `g.markmap-node` to a d3 hierarchy node whose `.data` is our
+    // MarkmapNode, payload included. This keeps two nodes with the same text on
+    // their own links (e.g. two "Summary" headings). Fall back to the text map
+    // if the bound data is not available.
+    const resolveUrl = (fo: Element): string | undefined => {
+      const g = fo.closest('g') as any;
+      const datum = g?.__data__;
+      const payload = datum?.payload ?? datum?.data?.payload;
+      if (payload && typeof payload === 'object') {
+        return typeof payload.href === 'string' && payload.href ? payload.href : undefined;
+      }
+      return urlMap.get((fo.textContent || '').trim());
+    };
+
+    const navigate = (url: string) => {
+      window.location.href = url;
+    };
+
+    // Strategy 1: attach to currently visible foreignObject elements.
+    // Clickable nodes are also made keyboard-operable (WCAG 2.1.1): each gets
+    // role="link", tabindex="0", an accessible name, and Enter activates it.
     const attachToVisible = () => {
       svg.querySelectorAll('foreignObject').forEach((fo) => {
         if ((fo as any).__agsUrlBound) return;
-        const text = (fo.textContent || '').trim();
-        const url = urlMap.get(text);
+        const url = resolveUrl(fo);
         if (url) {
           (fo as any).__agsUrlBound = true;
           const g = fo.closest('g');
           if (g) {
             g.setAttribute('data-url', url);
+            g.setAttribute('role', 'link');
+            g.setAttribute('tabindex', '0');
+            g.setAttribute('aria-label', (fo.textContent || '').trim());
             g.style.cursor = 'pointer';
+            g.addEventListener('keydown', (e: Event) => {
+              const key = (e as KeyboardEvent).key;
+              if (key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                navigate(url);
+              }
+            });
           }
           (fo as HTMLElement).style.cursor = 'pointer';
           fo.addEventListener('click', (e) => {
             e.stopPropagation();
-            window.location.href = url;
+            navigate(url);
           });
         }
       });
@@ -146,11 +177,10 @@ export class SVGRenderer {
       const target = e.target as Element;
       const fo = target.closest('foreignObject');
       if (fo) {
-        const text = (fo.textContent || '').trim();
-        const url = urlMap.get(text);
+        const url = resolveUrl(fo);
         if (url) {
           e.stopPropagation();
-          window.location.href = url;
+          navigate(url);
         }
       }
     });

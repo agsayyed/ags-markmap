@@ -12,6 +12,8 @@ HBStack framework.
 - **List Items as Nodes**: Optionally render bullet/numbered list items as child nodes in the tree
 - **Collapsible Levels**: Control initial expand depth via `initialExpandLevel`
 - **Interactive Navigation**: Nodes with `url` fields become clickable links
+- **Links from the Page TOC**: With `ags_markmap_link_from_toc: true`, auto-detected heading nodes link to their section
+- **Keyboard Accessible**: Clickable nodes are focusable links, activated with Enter
 - **HBStack Compatible**: Integrates perfectly with HugoPress hooks
 - **CDN-Based**: Zero build dependencies — uses CDN-loaded libraries
 - **Responsive**: Works on desktop and mobile devices
@@ -176,6 +178,32 @@ children:
       - title: 'Module A' # ← not clickable (no url:)
 ```
 
+### Linking Auto-Detect Nodes to Their Sections (`ags_markmap_link_from_toc`)
+
+By default, an auto-detected map is not clickable, because headings carry no link data. Add one front-matter flag to make each heading
+node jump to its section:
+
+```yaml
+---
+ags_markmap: true
+ags_markmap_link_from_toc: true # opt-in; default false
+---
+```
+
+How it works:
+
+- **Pages with an "On this Page" TOC** (HBStack docs and blog layouts render it as `nav#TableOfContents`): each heading node links to the
+  anchor the TOC uses for it. Only headings the TOC lists appear in the map, so the map's depth follows your
+  `markup.tableOfContents.startLevel` / `endLevel` automatically. If you change those levels, the map follows; there is nothing else to
+  configure.
+- **Pages without a TOC** (for example `layout: landing`): each heading links to its own `id` (`#<id>`). A heading without an `id` stays
+  non-clickable. The map always renders.
+- **Shortcode data wins**: if the page also uses the `ags-markmap` shortcode, the data file's `url:` values are used and the flag has no
+  effect.
+- **Keyboard**: linked nodes have `role="link"`, can be reached with Tab, show a visible focus ring, and activate with Enter.
+
+The flag also combines with `includeListItems: true`: headings are linked as above, and list items keep their own link (if any).
+
 ### Both Modes Together
 
 If a page has both `ags_markmap: true` and the shortcode, the shortcode takes priority and auto-detect is skipped — no duplicate markmap.
@@ -192,6 +220,7 @@ All options go under `ags_markmap_opts` in front matter, or at the root of YAML 
 | `pan`                | bool   | `true`  | Enable pan/drag on the mind map                                         |
 | `initialExpandLevel` | int    | `2`     | Initial expand depth. `-1` = all, `0` = root only, `1` = root + 1 level |
 | `includeListItems`   | bool   | `false` | (Auto-detect only) Show list items as child nodes                       |
+| `linkFromToc`        | bool   | `false` | (Auto-detect only) Same as front matter `ags_markmap_link_from_toc`     |
 | `height`             | string | `400px` | Mind map container height (CSS value)                                   |
 | `maxDepth`           | int    | `4`     | Maximum tree depth to render                                            |
 | `duration`           | int    | `750`   | Animation duration in milliseconds                                      |

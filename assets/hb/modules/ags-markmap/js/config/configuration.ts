@@ -77,6 +77,7 @@ export class Configuration implements IConfiguration {
       maxdepth: 'maxDepth',
       colorfreezelevel: 'colorFreezeLevel',
       includelistitems: 'includeListItems',
+      linkfromtoc: 'linkFromToc',
       containerid: 'containerId',
       height: 'height',
       loadtimeout: 'loadTimeout'

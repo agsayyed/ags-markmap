@@ -14,8 +14,16 @@
   <script src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
   <script src="https://unpkg.com/markmap-view@0.15.8/dist/browser/index.js"></script>
 
-  {{- /* Page-level options from frontmatter */ -}}
-  {{- $opts := .Page.Params.ags_markmap_opts | default dict | jsonify -}}
+  {{- /* Page-level options from frontmatter.
+         `ags_markmap_link_from_toc: true` (opt-in, v0.5.0) is folded into the
+         options object as `linkfromtoc`, so the JS reads it the same way as
+         every other option. Only the auto-detect path uses it; shortcode data
+         always wins. */ -}}
+  {{- $optsMap := .Page.Params.ags_markmap_opts | default dict -}}
+  {{- if eq .Page.Params.ags_markmap_link_from_toc true -}}
+    {{- $optsMap = merge $optsMap (dict "linkfromtoc" true) -}}
+  {{- end -}}
+  {{- $opts := $optsMap | jsonify -}}
   <script>
     window.HUGO_ENVIRONMENT = "{{ hugo.Environment }}";
     window.agsMarkmapOptions = {{ $opts | safeJS }};

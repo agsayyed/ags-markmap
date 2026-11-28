@@ -66,14 +66,20 @@ export class AGSMarkmap {
         }
         this.state.headingCount = this.countTreeNodes(tree);
       } else if (this.config.options.includeListItems) {
-        const elements = this.parser.extractContentElements();
+        let elements = this.parser.extractContentElements();
+        if (this.config.options.linkFromToc === true) {
+          elements = this.parser.linkFromToc(elements);
+        }
         this.state.headingCount = elements.filter((e) => e.type === 'heading').length;
         const listItemCount = elements.length - this.state.headingCount;
         log.debug(`Found ${elements.length} total elements (${this.state.headingCount} headings, ${listItemCount} list items)`);
         if (elements.length === 0) log.warn('No content elements found on page');
         tree = this.treeBuilder.buildTreeFromElements(elements);
       } else {
-        const headings = this.parser.extractHeadings();
+        let headings = this.parser.extractHeadings();
+        if (this.config.options.linkFromToc === true) {
+          headings = this.parser.linkFromToc(headings);
+        }
         this.state.headingCount = headings.length;
         log.debug(`Found ${this.state.headingCount} headings (list items excluded — set includeListItems: true to enable)`);
         if (headings.length === 0) log.warn('No headings found on page');

@@ -6,6 +6,8 @@ export interface MarkmapOptions {
   pan?: boolean;
   zoom?: boolean;
   includeListItems?: boolean;
+  /** Auto-detect only: link nodes to headings via the page TOC (front matter `ags_markmap_link_from_toc`). */
+  linkFromToc?: boolean;
   containerId?: string;
   height?: string;
   loadTimeout?: number;
@@ -29,6 +31,10 @@ export interface MarkmapNode {
 export interface HeadingElement {
   level: number;
   text: string;
+  /** The heading element's `id`, if it has one. */
+  id?: string;
+  /** Link target, set only when `linkFromToc` is enabled. */
+  href?: string;
   element: HTMLElement;
 }
 
@@ -36,6 +42,8 @@ export interface ContentElement {
   type: NodeType;
   level: number; // headings: 1-6; list-items: inherit parent heading level
   text: string;
+  /** Headings: the element's `id`, if any. */
+  id?: string;
   href?: string;
   ordered?: boolean;
   element: HTMLElement;
