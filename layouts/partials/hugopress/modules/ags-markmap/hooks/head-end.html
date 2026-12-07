@@ -74,10 +74,18 @@
 </style>
 
 <script>
+  const isDebug = {{ eq hugo.Environment "development" }} || (typeof window !== 'undefined' && window.HUGO_ENVIRONMENT === 'development');
+  const debugLog = (...args) => {
+    if (isDebug) console.log(...args);
+  };
+  const debugWarn = (...args) => {
+    if (isDebug) console.warn(...args);
+  };
+
   // Function to find and create container (can be retried)
   function createMarkmapContainer(attemptCount = 1) {
-    console.log('[ags-markmap] Creating markmap container... (attempt ' + attemptCount + ')')
-    console.log('[ags-markmap] Current page layout:', '{{ .Page.Layout }}', 'Type:', '{{ .Page.Type }}')
+    debugLog('[ags-markmap] Creating markmap container... (attempt ' + attemptCount + ')')
+    debugLog('[ags-markmap] Current page layout:', '{{ .Page.Layout }}', 'Type:', '{{ .Page.Type }}')
 
     // Check if custom selector is provided in front matter
     // jsonify | safeJS — jsonify already produces a valid JS string literal;
@@ -120,51 +128,51 @@
     let contentArea = null
     let matchedSelector = null
     
-    console.log('[ags-markmap] Testing selectors...')
+    debugLog('[ags-markmap] Testing selectors...')
     for (const selector of contentSelectors) {
-      console.log('[ags-markmap] Trying selector:', selector)
+      debugLog('[ags-markmap] Trying selector:', selector)
       const element = document.querySelector(selector)
       
       if (!element) {
-        console.log('[ags-markmap]   → Not found in DOM')
+        debugLog('[ags-markmap]   → Not found in DOM')
         continue
       }
       
-      console.log('[ags-markmap]   → Found element:', element.tagName, element.className)
+      debugLog('[ags-markmap]   → Found element:', element.tagName, element.className)
       
       // Check if it's the debug panel
       const debugPanel = document.getElementById('ags-markmap-diagnostic')
       const isDebugPanel = element === debugPanel || (debugPanel && debugPanel.contains(element))
       
       if (isDebugPanel) {
-        console.log('[ags-markmap]   → Rejected: Is debug panel')
+        debugLog('[ags-markmap]   → Rejected: Is debug panel')
         continue
       }
       
       // Check positioning
       const computedStyle = window.getComputedStyle(element)
       const position = computedStyle.position
-      console.log('[ags-markmap]   → Position:', position)
+      debugLog('[ags-markmap]   → Position:', position)
       
       if (position === 'fixed') {
-        console.log('[ags-markmap]   → Rejected: Fixed position')
+        debugLog('[ags-markmap]   → Rejected: Fixed position')
         continue
       }
       
       // Check visibility (more lenient)
       const display = computedStyle.display
       const visibility = computedStyle.visibility
-      console.log('[ags-markmap]   → Display:', display, 'Visibility:', visibility)
+      debugLog('[ags-markmap]   → Display:', display, 'Visibility:', visibility)
       
       if (display === 'none' || visibility === 'hidden') {
-        console.log('[ags-markmap]   → Rejected: Hidden')
+        debugLog('[ags-markmap]   → Rejected: Hidden')
         continue
       }
       
       // This is a valid candidate
       contentArea = element
       matchedSelector = selector
-      console.log('[ags-markmap]   → ✓ ACCEPTED! Using this element')
+      debugLog('[ags-markmap]   → ✓ ACCEPTED! Using this element')
       break
     }
 
@@ -176,21 +184,21 @@
 
       // Insert at the beginning of content
       contentArea.insertBefore(wrapper, contentArea.firstChild)
-      console.log('[ags-markmap] ✓ Container created successfully using selector:', matchedSelector)
-      console.log('[ags-markmap] ✓ Injected into element:', contentArea.tagName, contentArea.className || '(no class)')
+      debugLog('[ags-markmap] ✓ Container created successfully using selector:', matchedSelector)
+      debugLog('[ags-markmap] ✓ Injected into element:', contentArea.tagName, contentArea.className || '(no class)')
       return true
     } else {
-      console.warn('[ags-markmap] No standard content area found (landing layout?) — trying body fallback')
-      console.warn('[ags-markmap] Tried selectors:', contentSelectors)
-      console.warn('[ags-markmap] Page structure debug:')
-      console.warn('[ags-markmap]   main:', document.querySelector('main'))
-      console.warn('[ags-markmap]   article:', document.querySelector('article'))
-      console.warn('[ags-markmap]   .container:', document.querySelectorAll('.container'))
-      console.warn('[ags-markmap]   body children:', document.body.children.length)
+      debugWarn('[ags-markmap] No standard content area found (landing layout?) — trying body fallback')
+      debugWarn('[ags-markmap] Tried selectors:', contentSelectors)
+      debugWarn('[ags-markmap] Page structure debug:')
+      debugWarn('[ags-markmap]   main:', document.querySelector('main'))
+      debugWarn('[ags-markmap]   article:', document.querySelector('article'))
+      debugWarn('[ags-markmap]   .container:', document.querySelectorAll('.container'))
+      debugWarn('[ags-markmap]   body children:', document.body.children.length)
       
       // Use body as ultimate fallback for landing layouts
       if (attemptCount === 1 && document.body && document.body.children.length > 0) {
-        console.log('[ags-markmap] Using BODY as fallback container')
+        debugLog('[ags-markmap] Using BODY as fallback container')
         const wrapper = document.createElement('div')
         wrapper.className = 'ags-markmap-wrapper'
         wrapper.innerHTML = '<div id="ags-markmap-container"></div>'
@@ -199,20 +207,20 @@
         const insertTarget = document.body.children[1] || document.body.firstChild
         if (insertTarget) {
           document.body.insertBefore(wrapper, insertTarget)
-          console.log('[ags-markmap] ✓ Container created in BODY (fallback)')
+          debugLog('[ags-markmap] ✓ Container created in BODY (fallback)')
           return true
         }
       }
       
       // Retry after a delay if this is the first attempt
       if (attemptCount === 1) {
-        console.log('[ags-markmap] Retrying in 500ms...')
+        debugLog('[ags-markmap] Retrying in 500ms...')
         setTimeout(() => createMarkmapContainer(2), 500)
         return false
       }
       
       console.error('[ags-markmap] ❌ Failed to create container after retries')
-      console.warn('[ags-markmap] Tip: Use ags_markmap_container_selector in front matter to specify custom selector')
+      debugWarn('[ags-markmap] Tip: Use ags_markmap_container_selector in front matter to specify custom selector')
       return false
     }
   }

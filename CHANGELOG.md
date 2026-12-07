@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-07
+
+### Fixed
+
+- Gated all `[ags-markmap]` `console.log` and `console.warn` calls in `layouts/partials/hugopress/modules/ags-markmap/hooks/head-end.html` behind `isDebug` (`hugo.Environment === "development"` / `window.HUGO_ENVIRONMENT === "development"`) so production builds keep the browser console clean.
+
 ## [0.5.0] - 2026-11-28
 
 Minor bump: this adds an opt-in capability (a new front-matter flag) without
@@ -278,7 +284,8 @@ and consumer-side reproducer.
 - Configurable height, autoFit, duration
 - Compatible with Hugo >= 0.110.0
 
-[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/agsayyed/ags-markmap/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/agsayyed/ags-markmap/compare/v0.4.4...v0.5.0
 [0.3.1]: https://github.com/agsayyed/ags-markmap/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/agsayyed/ags-markmap/compare/v0.2.0...v0.3.0
