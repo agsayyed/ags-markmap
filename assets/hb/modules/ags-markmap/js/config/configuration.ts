@@ -37,8 +37,10 @@ export class Configuration implements IConfiguration {
       initialExpandLevel: 2,
       pan: true,
       zoom: true,
-      includeListItems: false,
-      height: '400px'
+      includeListItems: false
+      // No default height: the stylesheets size the map per screen (400px,
+      // 300px on phones). An inline height would beat their phone rules.
+      // A page can still set one with `height:` in its options.
     };
 
     // Merge with custom options from Hugo front matter.

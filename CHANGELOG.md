@@ -7,6 +7,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-08
+
+### Fixed
+
+- **Mind map too tall on phones.** The script set a default `height: 400px` and wrote it onto the container and the SVG as an inline style, which beat the stylesheets' phone rules, so phones always got a 400px map. The script now writes a height only when a page asks for one (`height:` in `ags_markmap_opts`); otherwise the stylesheets decide: 400px on desktop and tablets, 300px on phones (480px wide or less).
+- The hook's desktop height for `#ags-markmap-container` is now 400px (was 500px, but the script's 400px always overrode it), so desktop looks exactly as before.
+- A TypeScript cast in `svgRenderer.ts` (`fo as unknown as HTMLElement`) so the renderer type-checks under ts-jest. No behaviour change.
+
+### Tests
+
+- `__tests__/ags-markmap-height.test.ts` (workspace root): no default height, a page's height is kept, no inline SVG height by default, and the hook keeps 400px desktop and 300px phones.
+
 ## [0.5.1] - 2026-12-07
 
 ### Fixed

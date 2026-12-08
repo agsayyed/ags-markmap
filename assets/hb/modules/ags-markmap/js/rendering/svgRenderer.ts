@@ -55,7 +55,10 @@ export class SVGRenderer {
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.id = 'ags-markmap-svg';
     svg.style.width = '100%';
-    svg.style.height = String(this.config.options.height || '400px');
+    // Height comes from the stylesheets unless the page asked for one.
+    if (this.config.options.height) {
+      svg.style.height = String(this.config.options.height);
+    }
     // Border styling moved to CSS for theme-awareness
 
     container.appendChild(svg);
@@ -163,7 +166,7 @@ export class SVGRenderer {
               }
             });
           }
-          (fo as HTMLElement).style.cursor = 'pointer';
+          (fo as unknown as HTMLElement).style.cursor = 'pointer';
           fo.addEventListener('click', (e) => {
             e.stopPropagation();
             navigate(url);
