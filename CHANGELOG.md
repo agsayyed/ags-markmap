@@ -7,6 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-15
+
+### Fixed
+
+- **Root node showed the whole browser title.** The root node took the page title by cutting `document.title` at `" - "`, so a site whose title separator is `" · "` (for example "Lesson · Module 01 · Course · Learn · Ghafoor") got the full line. The root node now uses the page's `og:title` meta tag, which holds the page title alone, and otherwise cuts the browser title at the first of `" · "`, `" - "`, `" | "`, `" — "` or `" – "`. The old fallback to `" | "` never ran, because the first split always returned text.
+- `extractContentElements()` now returns an empty list when the page has no content container, instead of failing on `null`. This also lets the parser type-check under ts-jest.
+
+### Tests
+
+- `__tests__/ags-markmap-page-title.test.ts` (workspace root): og:title is preferred, each separator is handled, a title without a separator is kept, an empty og:title is ignored.
+
 ## [0.5.2] - 2026-12-08
 
 ### Fixed
@@ -296,7 +307,9 @@ and consumer-side reproducer.
 - Configurable height, autoFit, duration
 - Compatible with Hugo >= 0.110.0
 
-[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/agsayyed/ags-markmap/compare/v0.5.2...v0.5.3
+[0.5.2]: https://github.com/agsayyed/ags-markmap/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/agsayyed/ags-markmap/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/agsayyed/ags-markmap/compare/v0.4.4...v0.5.0
 [0.3.1]: https://github.com/agsayyed/ags-markmap/compare/v0.3.0...v0.3.1

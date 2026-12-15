@@ -19,6 +19,10 @@ export class ContentParser {
     log.debug('Starting content element extraction (headings + lists)');
 
     const container = this.getContentContainer();
+    if (!container) {
+      log.debug('No content container found; nothing to extract');
+      return [];
+    }
 
     const elements: ContentElement[] = [];
     let currentHeadingLevel = 1;
@@ -154,8 +158,23 @@ export class ContentParser {
     return text.trim();
   }
 
+  /**
+   * The page's own title, for the root node. Hugo's browser title also holds
+   * the section and site names ("Lesson · Course · Site"), so prefer the
+   * og:title meta tag, which holds the page title alone. Without it, cut the
+   * browser title at the first separator it uses.
+   */
   public getPageTitle(): string {
-    const fullTitle = document.title || 'Page Content';
-    return fullTitle.split(' - ')[0] || fullTitle.split(' | ')[0] || fullTitle;
+    const ogTitle = document
+      .querySelector('meta[property="og:title"]')
+      ?.getAttribute('content')
+      ?.trim();
+    if (ogTitle) return ogTitle;
+
+    const fullTitle = document.title.trim() || 'Page Content';
+    for (const separator of [' · ', ' - ', ' | ', ' — ', ' – ']) {
+      if (fullTitle.includes(separator)) return fullTitle.split(separator)[0].trim();
+    }
+    return fullTitle;
   }
 }
