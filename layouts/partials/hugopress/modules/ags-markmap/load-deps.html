@@ -5,14 +5,19 @@
   {{- .Page.Scratch.Set "agsMarkmapDepsLoaded" true -}}
 
   {{- $isDev := eq hugo.Environment "development" -}}
+  {{- /* v0.6.0: a closed map loads D3 and markmap-view from its own script on
+         the first opening, so the CDN tags are left out here. */ -}}
+  {{- $agsCollapsed := partial "hugopress/modules/ags-markmap/functions/collapsed.html" . -}}
 
   {{- /* SCSS styles */ -}}
   {{- $scss := resources.Get "hb/modules/ags-markmap/scss/index.scss" | resources.ExecuteAsTemplate "ags-markmap.scss" . | toCSS | minify -}}
   <link rel="stylesheet" href="{{ $scss.RelPermalink }}">
 
   {{- /* External deps (CDN) */ -}}
+  {{- if not $agsCollapsed.collapsed -}}
   <script src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
   <script src="https://unpkg.com/markmap-view@0.15.8/dist/browser/index.js"></script>
+  {{- end }}
 
   {{- /* Page-level options from frontmatter.
          `ags_markmap_link_from_toc: true` (opt-in, v0.5.0) is folded into the
@@ -22,6 +27,9 @@
   {{- $optsMap := .Page.Params.ags_markmap_opts | default dict -}}
   {{- if eq .Page.Params.ags_markmap_link_from_toc true -}}
     {{- $optsMap = merge $optsMap (dict "linkfromtoc" true) -}}
+  {{- end -}}
+  {{- if $agsCollapsed.collapsed -}}
+    {{- $optsMap = merge $optsMap (dict "collapsed" true) -}}
   {{- end -}}
   {{- $opts := $optsMap | jsonify -}}
   <script>

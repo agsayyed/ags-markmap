@@ -13,7 +13,8 @@ export class SVGRenderer {
     this.dependencyLoader = new DependencyLoader(config);
   }
 
-  public async render(tree: MarkmapNode): Promise<void> {
+  /** Draw the map. Resolves true when the SVG was drawn, false when it failed (the error is shown in the container). */
+  public async render(tree: MarkmapNode): Promise<boolean> {
     try {
       await this.dependencyLoader.loadDependencies();
       const container = this.config.getContainer();
@@ -41,9 +42,11 @@ export class SVGRenderer {
 
       log.debug('Markmap rendered successfully');
       this.showSuccessState(container);
+      return true;
     } catch (error) {
       log.error('Failed to render markmap', error);
       this.showErrorState(error as Error);
+      return false;
     }
   }
 

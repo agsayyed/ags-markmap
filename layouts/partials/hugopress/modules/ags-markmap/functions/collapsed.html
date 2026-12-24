@@ -1,0 +1,33 @@
+{{- /* AGS Markmap (v0.6.0): decide whether this page's auto-detect map starts
+       closed inside a <details> box, and what the box's summary says.
+
+       Order, first match wins:
+         1. front matter `ags_markmap_collapsed: true|false`
+         2. site params `params.hb.ags_markmap.collapsed`
+         3. off
+       Values are compared as text, because a value set through the
+       environment (HUGOxPARAMSxHBxAGS_MARKMAPxCOLLAPSED=true) arrives as the
+       string "true", not a boolean.
+
+       Always open when the page has no `ags_markmap: true`, or when it uses
+       the `ags-markmap` shortcode (an author placed that map on purpose, and
+       it renders in its own container).
+
+       Returns dict "collapsed" (bool) and "label" (string). */ -}}
+{{- $site := site.Params.hb.ags_markmap | default dict -}}
+{{- $raw := index $site "collapsed" -}}
+{{- if isset .Page.Params "ags_markmap_collapsed" -}}
+  {{- $raw = index .Page.Params "ags_markmap_collapsed" -}}
+{{- end -}}
+{{- $collapsed := eq (lower (printf "%v" $raw)) "true" -}}
+{{- if not .Page.Params.ags_markmap -}}
+  {{- $collapsed = false -}}
+{{- end -}}
+{{- if and $collapsed (.Page.HasShortcode "ags-markmap") -}}
+  {{- $collapsed = false -}}
+{{- end -}}
+{{- $label := index $site "collapsed_label" | default "See this page as a mind map" -}}
+{{- with .Page.Params.ags_markmap_collapsed_label -}}
+  {{- $label = . -}}
+{{- end -}}
+{{- return dict "collapsed" $collapsed "label" (printf "%v" $label) -}}

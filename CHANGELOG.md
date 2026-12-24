@@ -7,6 +7,58 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-24
+
+Minor release: a new option, off by default. Sites that do not set it render
+exactly as in 0.5.3 (checked by building the test site before and after and
+comparing every page).
+
+### Added
+
+- **Start the map closed: `params.hb.ags_markmap.collapsed: true`.** The
+  auto-detect map waits in a native `<details>` box whose summary reads
+  `collapsed_label` (default "See this page as a mind map"). Nothing is loaded
+  from unpkg.com until the reader opens it: the D3 and markmap-view script
+  tags and the `preconnect` / `dns-prefetch` hints are left out of the page.
+  - On the first opening the box shows "Loading the mind map...", adds D3,
+    waits for it, then adds markmap-view (scripts added by code do not keep
+    their order by themselves), and draws the map. The map is drawn only while
+    the box is open, because a closed box has no size.
+  - Later openings reuse the map. Closing and opening during loading reuses
+    the same attempt. If loading ends while the box is closed, the map is
+    drawn on the next opening.
+  - A failed download, or one that takes longer than 10 seconds, shows "The
+    mind map could not load. Close and open this box to try again." Unfinished
+    script tags are removed, and the next opening tries again.
+  - Front matter `ags_markmap_collapsed: true|false` overrides the site
+    setting in both directions; `ags_markmap_collapsed_label` overrides the
+    label for one page.
+  - The setting is read as text, so `HUGOxPARAMSxHBxAGS_MARKMAPxCOLLAPSED=true`
+    (which Hugo passes as the string "true") works as well as YAML `true`.
+  - Pages that use the `ags-markmap` shortcode stay open.
+  - The box's styles live in the head hook's inline `<style>`, so PurgeCSS on
+    production sites cannot remove them. Visible focus ring, light and dark
+    mode, and 360px phones were checked.
+- New file `layouts/partials/hugopress/modules/ags-markmap/functions/collapsed.html`
+  decides the setting for a page; `js/lazy/lazyMarkmap.ts` runs the box.
+
+### Changed
+
+- `SVGRenderer.render()` now resolves `true` or `false` instead of nothing,
+  and a failed draw leaves `isInitialized` false so it can be tried again. No
+  visible change for open maps.
+- `DependencyLoader.loadDependencies()` returns at once when D3 and
+  markmap-view are already present, instead of waiting for its first 500 ms
+  check.
+
+### Notes
+
+- HBStack bundles `assets/hb/modules/*/js/index.ts` into the site's `main.js`,
+  so the module's script runs twice on a page (its own bundle and `main.js`).
+  The closed box is marked when bound, so a second copy cannot bind it again.
+  On the test site only one copy reaches the box, so this guard is a safety
+  net and is not exercised by the tests.
+
 ## [0.5.3] - 2026-12-15
 
 ### Fixed
@@ -307,7 +359,8 @@ and consumer-side reproducer.
 - Configurable height, autoFit, duration
 - Compatible with Hugo >= 0.110.0
 
-[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/agsayyed/ags-markmap/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/agsayyed/ags-markmap/compare/v0.5.3...v0.6.0
 [0.5.3]: https://github.com/agsayyed/ags-markmap/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/agsayyed/ags-markmap/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/agsayyed/ags-markmap/compare/v0.5.0...v0.5.1

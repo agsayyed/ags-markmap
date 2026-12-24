@@ -1,5 +1,42 @@
 import { createMarkmap } from './core/agsMarkmap';
+import { LazyMarkmap } from './lazy/lazyMarkmap';
+import { ensureDependencies, removePendingDependencyScripts } from './rendering/dependencyLoader';
 import log from './utils/logger';
+
+/**
+ * v0.6.0: the map starts closed. Load the libraries and draw on the first
+ * opening only. The host site may run this file twice (the module's own
+ * bundle and HBStack's main.js both include it), so the box is marked once
+ * bound and a second copy leaves it alone.
+ */
+function bindCollapsed(details: HTMLDetailsElement, container: HTMLElement): void {
+  if (details.dataset.agsMarkmapBound === 'true') {
+    log.debug('Collapsed markmap already bound by another copy of the script');
+    return;
+  }
+  details.dataset.agsMarkmapBound = 'true';
+
+  const lazy = new LazyMarkmap(details, container, {
+    load: () => ensureDependencies(),
+    cleanup: () => removePendingDependencyScripts(),
+    draw: async () => {
+      const markmap = createMarkmap();
+      try {
+        await markmap.initialize();
+      } catch (error) {
+        log.error('Failed to draw the collapsed markmap', error);
+        return false;
+      }
+      if ((window as any).HUGO_ENVIRONMENT === 'development') {
+        (window as any).agsMarkmap = markmap;
+      }
+      return !markmap.getState().hasError;
+    }
+  });
+  (window as any).__agsMarkmapLazy = lazy;
+  lazy.bind();
+  log.debug('Collapsed markmap bound; waiting for the reader to open it');
+}
 
 // Initialize when DOM is ready
 document.addEventListener('DOMContentLoaded', () => {
@@ -44,6 +81,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const container = document.getElementById('ags-markmap-container');
   if (!container) {
     log.debug('No markmap container found, skipping initialization');
+    return;
+  }
+
+  const details = container.closest('details');
+  if (details && (window as any).agsMarkmapOptions?.collapsed === true) {
+    bindCollapsed(details as HTMLDetailsElement, container);
     return;
   }
 

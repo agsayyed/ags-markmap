@@ -8,6 +8,8 @@ export interface MarkmapOptions {
   includeListItems?: boolean;
   /** Auto-detect only: link nodes to headings via the page TOC (front matter `ags_markmap_link_from_toc`). */
   linkFromToc?: boolean;
+  /** Auto-detect only (v0.6.0): the map starts closed in a <details> box and loads on first opening. Set by Hugo. */
+  collapsed?: boolean;
   containerId?: string;
   height?: string;
   loadTimeout?: number;

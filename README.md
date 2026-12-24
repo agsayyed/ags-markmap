@@ -14,6 +14,7 @@ HBStack framework.
 - **Interactive Navigation**: Nodes with `url` fields become clickable links
 - **Links from the Page TOC**: With `ags_markmap_link_from_toc: true`, auto-detected heading nodes link to their section
 - **Keyboard Accessible**: Clickable nodes are focusable links, activated with Enter
+- **Closed by Default (optional)**: With `collapsed: true`, the map waits in a closed box and loads only when a reader opens it
 - **HBStack Compatible**: Integrates perfectly with HugoPress hooks
 - **CDN-Based**: Zero build dependencies — uses CDN-loaded libraries
 - **Responsive**: Works on desktop and mobile devices
@@ -75,7 +76,46 @@ params:
       height: 400px # Height of the mind map
       autoFit: true # Auto-fit to container
       duration: 400 # Animation duration (ms)
+      collapsed: false # v0.6.0: true = start closed, load on first opening
+      collapsed_label: See this page as a mind map # text of the closed box
 ```
+
+### Start the Map Closed (`collapsed`, v0.6.0)
+
+By default the map is drawn at the top of the page as soon as the page loads, and D3 and markmap-view (about 104 KB) are downloaded from
+unpkg.com. To keep pages light, the map can wait in a closed box instead:
+
+```yaml
+params:
+  hb:
+    ags_markmap:
+      collapsed: true
+      collapsed_label: See this lesson as a mind map
+```
+
+What changes:
+
+- The reader sees one closed line with your label. It is a native `<details>` box, so it works with a keyboard (Tab, then Enter or Space)
+  and with screen readers.
+- Nothing is downloaded from unpkg.com until the box is opened: no script tags, no `preconnect`, no `dns-prefetch`.
+- On the first opening the box shows "Loading the mind map...", loads D3, then markmap-view, and draws the map. Later openings reuse it.
+- If the download fails or takes longer than 10 seconds, the box says so in one sentence. Closing and opening it tries again.
+- The page's own options (`height`, `initialExpandLevel`, `ags_markmap_link_from_toc`, ...) work as before.
+
+Per page, front matter wins over the site setting, in both directions:
+
+```yaml
+ags_markmap_collapsed: false # keep this page's map open, even when the site closes maps
+ags_markmap_collapsed: true # close this page's map, even when the site leaves maps open
+ags_markmap_collapsed_label: See this chapter as a mind map # optional, this page only
+```
+
+Pages that use the `ags-markmap` shortcode always show their map open: the author placed it there on purpose.
+
+The setting can also be switched on for one build without editing any file, through Hugo's environment configuration:
+`HUGOxPARAMSxHBxAGS_MARKMAPxCOLLAPSED=true hugo`.
+
+With `collapsed` left off (the default), pages render exactly as in v0.5.3.
 
 ### Page-level Options (Front Matter)
 

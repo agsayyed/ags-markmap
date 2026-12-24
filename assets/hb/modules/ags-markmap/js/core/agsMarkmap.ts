@@ -95,12 +95,14 @@ export class AGSMarkmap {
         this.foldTreeByDepth(tree, expandLevel);
       }
 
-      // Render the mindmap
-      await this.renderer.render(tree);
+      // Render the mindmap. render() reports failure instead of throwing, so
+      // a failed draw leaves isInitialized false and can be tried again
+      // (used by the v0.6.0 closed-by-default box).
+      const rendered = await this.renderer.render(tree);
 
-      this.state.isInitialized = true;
+      this.state.isInitialized = rendered;
       this.state.isLoading = false;
-      this.state.hasError = false;
+      this.state.hasError = !rendered;
 
       log.separator('AGS Markmap initialized successfully');
       log.debug(`Processed ${this.state.headingCount} headings, tree depth: ${this.state.treeDepth}`);

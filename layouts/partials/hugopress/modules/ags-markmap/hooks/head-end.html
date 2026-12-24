@@ -1,9 +1,17 @@
 {{- /* AGS Markmap Head Hook: Inject styles and container creation script */ -}}
 
+{{- /* v0.6.0: closed-by-default map (see functions/collapsed.html). When the
+       map starts closed, nothing here may contact unpkg.com: no preconnect,
+       no dns-prefetch, and load-deps.html leaves out the CDN script tags.
+       With the option off, this hook renders exactly as in v0.5.3. */ -}}
+{{- $agsCollapsed := partial "hugopress/modules/ags-markmap/functions/collapsed.html" . -}}
+
 {{- /* Preconnect to CDN — avoids first-load race condition by establishing
        connection before the browser encounters the script tags */ -}}
+{{- if not $agsCollapsed.collapsed -}}
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="dns-prefetch" href="https://unpkg.com">
+{{- end -}}
 
 {{- /* v0.4.4 — load dependencies (D3, markmap-view, SCSS, TS bundle) from this
        hook as well. Previously this was the job of the body-begin hook, but
@@ -71,6 +79,88 @@
       padding: 10px;
     }
   }
+{{- if $agsCollapsed.collapsed }}
+
+  /* v0.6.0 closed-by-default box. Kept in this inline <style> so PurgeCSS
+     cannot remove classes that only the script below adds. */
+  .ags-markmap-wrapper--collapsed {
+    padding: 0;
+    border-bottom: 0;
+    margin-bottom: 1.5rem;
+  }
+
+  .ags-markmap-details {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 8px;
+    background: var(--bs-body-bg, #ffffff);
+  }
+
+  .ags-markmap-summary {
+    display: list-item;
+    cursor: pointer;
+    padding: 0.75rem 1rem;
+    min-height: 44px; /* WCAG 2.5.8 target size, comfortable on phones */
+    font-weight: 600;
+    color: var(--bs-body-color, #212529);
+    border-radius: 8px;
+  }
+
+  .ags-markmap-summary:hover {
+    text-decoration: underline;
+  }
+
+  .ags-markmap-summary:focus {
+    outline: none;
+  }
+
+  /* #0066cc on white is 5.6:1; #6ea8fe on #212529 is 7.3:1 (dark below). */
+  /* Drawn inside the summary: the wrapper hides overflow, which would clip a
+     ring drawn outside it. */
+  .ags-markmap-summary:focus-visible {
+    outline: 2px solid #0066cc;
+    outline-offset: -4px;
+  }
+
+  /* Dark mode: same selectors as the module stylesheet (scss/index.scss), so
+     the box matches the dark map canvas. #dee2e6 on #212529 is 12:1. */
+  html[data-bs-theme="dark"] .ags-markmap-details,
+  html[data-bs-theme*="dark"] .ags-markmap-details,
+  html[data-bs-theme="auto"] .ags-markmap-details {
+    background: #212529;
+    border-color: #495057;
+  }
+
+  html[data-bs-theme="dark"] .ags-markmap-summary,
+  html[data-bs-theme*="dark"] .ags-markmap-summary,
+  html[data-bs-theme="auto"] .ags-markmap-summary {
+    color: #dee2e6;
+  }
+
+  html[data-bs-theme="dark"] .ags-markmap-summary:focus-visible,
+  html[data-bs-theme*="dark"] .ags-markmap-summary:focus-visible,
+  html[data-bs-theme="auto"] .ags-markmap-summary:focus-visible {
+    outline-color: #6ea8fe;
+  }
+
+  .ags-markmap-details > #ags-markmap-container {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: 0 0 8px 8px;
+  }
+
+  /* The container keeps its light #f8f9fa background in both themes, so the
+     message text uses fixed colours: #212529 is 15:1, #842029 is 8.5:1. */
+  .ags-markmap-lazy-message {
+    margin: 0;
+    padding: 0.5rem 0;
+    color: #212529;
+  }
+
+  .ags-markmap-lazy-message--error {
+    color: #842029;
+  }
+{{- end }}
 </style>
 
 <script>
@@ -81,6 +171,25 @@
   const debugWarn = (...args) => {
     if (isDebug) console.warn(...args);
   };
+
+{{- if $agsCollapsed.collapsed }}
+  // v0.6.0: the map starts closed. Build <details><summary>…</summary> around
+  // the container. The label is set with textContent, never as HTML.
+  const agsMarkmapLabel = {{ $agsCollapsed.label | jsonify | safeJS }};
+  function agsMarkmapFillCollapsed(wrapper) {
+    wrapper.classList.add('ags-markmap-wrapper--collapsed')
+    const details = document.createElement('details')
+    details.className = 'ags-markmap-details'
+    const summary = document.createElement('summary')
+    summary.className = 'ags-markmap-summary'
+    summary.textContent = agsMarkmapLabel
+    const container = document.createElement('div')
+    container.id = 'ags-markmap-container'
+    details.appendChild(summary)
+    details.appendChild(container)
+    wrapper.appendChild(details)
+  }
+{{- end }}
 
   // Function to find and create container (can be retried)
   function createMarkmapContainer(attemptCount = 1) {
@@ -180,7 +289,7 @@
       // Create markmap wrapper and container
       const wrapper = document.createElement('div')
       wrapper.className = 'ags-markmap-wrapper'
-      wrapper.innerHTML = '<div id="ags-markmap-container"></div>'
+      {{ if $agsCollapsed.collapsed }}agsMarkmapFillCollapsed(wrapper){{ else }}wrapper.innerHTML = '<div id="ags-markmap-container"></div>'{{ end }}
 
       // Insert at the beginning of content
       contentArea.insertBefore(wrapper, contentArea.firstChild)
@@ -201,7 +310,7 @@
         debugLog('[ags-markmap] Using BODY as fallback container')
         const wrapper = document.createElement('div')
         wrapper.className = 'ags-markmap-wrapper'
-        wrapper.innerHTML = '<div id="ags-markmap-container"></div>'
+        {{ if $agsCollapsed.collapsed }}agsMarkmapFillCollapsed(wrapper){{ else }}wrapper.innerHTML = '<div id="ags-markmap-container"></div>'{{ end }}
         
         // Insert after first child (usually header/nav) or at beginning
         const insertTarget = document.body.children[1] || document.body.firstChild
